@@ -1,0 +1,7 @@
+################################################################
+# Global Context Variables
+################################################################
+aws_profile   = "default"
+env           = "dev"   # dev, stg, prd
+project       = "demo"  # 4 characters max
+functionality = "notifications"
