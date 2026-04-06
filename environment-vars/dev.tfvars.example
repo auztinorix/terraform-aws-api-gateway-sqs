@@ -1,7 +1,7 @@
 ################################################################
-# Global Context Variables
+# Global Context
 ################################################################
 aws_profile   = "default"
-env           = "dev"   # dev, stg, prd
-project       = "demo"  # 4 characters max
+env           = "dev"   # dev, qas, stg, prd
+project       = "demo"  # 4 chars, lowercase alphanumeric
 functionality = "notifications"

@@ -1,5 +1,5 @@
 ################################################################
-# Global Context Variables
+# Global Context
 ################################################################
 variable "aws_profile" {
   description = "AWS CLI profile name from ~/.aws/credentials used to authenticate with AWS"
