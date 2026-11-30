@@ -1,0 +1,60 @@
+################################################################
+# Global Context
+################################################################
+aws_profile = "default"
+env         = "dev"  # dev, qas, stg, prd
+project     = "demo" # 4 chars, lowercase alphanumeric
+component   = "notifications"
+
+################################################################
+# Amazon SQS
+################################################################
+fifo_queue                  = true
+content_based_deduplication = true # FIFO: required, the request template does not send MessageDeduplicationId
+deduplication_scope         = "messageGroup"
+visibility_timeout_seconds  = 30
+message_retention_seconds   = 345600
+max_message_size            = 262144
+delay_seconds               = 0
+receive_wait_time_seconds   = 0
+
+create_dead_letter_queue = true
+max_receive_count        = 3
+
+################################################################
+# Amazon API Gateway - REST API
+################################################################
+api_endpoint_type             = "REGIONAL" # EDGE or REGIONAL (PRIVATE needs a resource policy, not supported yet)
+api_message_group_id          = "default"  # FIFO only. Default for 'sqs' routes without message_group_id
+api_response_template         = "$input.body"
+api_success_selection_pattern = "^2[0-9][0-9]"
+api_quota_limit               = 10000
+api_quota_period              = "MONTH" # DAY, WEEK, MONTH
+api_throttling_burst_limit    = 50
+api_throttling_rate_limit     = 100
+api_logging_level             = "ERROR" # OFF, ERROR, INFO
+api_log_retention_in_days     = 30
+api_xray_tracing_enabled      = false
+
+# Routes keyed by path (without leading slash).
+# - type "sqs":   POST validated against schemas/<schema_file> and sent to the queue.
+# - type "proxy": ANY method forwarded to backend_url. The key must end in {proxy+}.
+# - protected:    true requires the x-api-key header (default); false makes the route public.
+api_routes = {
+  # Protected: validates the body and sends it to SQS
+  "fraud-alert" = {
+    type        = "sqs"
+    protected   = true
+    model_name  = "FraudAlertModel"         # alphanumeric, unique across routes
+    schema_file = "fraud-alert-schema.json" # inside schemas/
+    # FIFO only. Literal or VTL; the field must be required in the schema
+    message_group_id = "$util.urlEncode($input.path('$.transactionId'))"
+  }
+
+  # Public: the backend validates the request
+  "{proxy+}" = {
+    type        = "proxy"
+    protected   = false
+    backend_url = "https://backend.example.com"
+  }
+}
