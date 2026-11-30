@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["transactionId", "amount", "userId", "alertType"],
+  "properties": {
+    "transactionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "userId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alertType": {
+      "type": "string",
+      "enum": ["suspicious_activity", "high_amount", "unusual_location", "velocity_check"]
+    }
+  }
+}
