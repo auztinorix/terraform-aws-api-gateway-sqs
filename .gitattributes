@@ -1,0 +1,3 @@
+# Plantillas de templatefile(): GitHub Linguist detecta *.tpl como Smarty
+openapi.yaml.tpl    linguist-language=YAML
+log_format.json.tpl linguist-language=JSON
